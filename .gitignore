@@ -1,0 +1,3 @@
+# Bu depo sürüm dağıtımı ve destek içindir; artefaktlar Releases'te durur.
+*.tgz
+*.zip
