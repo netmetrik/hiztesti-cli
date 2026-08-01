@@ -9,27 +9,46 @@ Komut satırından internet hız ve kalite ölçümü — tarayıcı gerekmez.
 
 ## Kurulum / Installation
 
-**macOS · Linux**
+**macOS · Linux — Homebrew**
 
 ```bash
 brew tap netmetrik/hiztesti
+brew trust netmetrik/hiztesti     # üçüncü taraf tap onayı / third-party tap consent
 brew install hiztesti
 ```
 
-**Windows**
+> Homebrew, resmî olmayan tap'lerdeki formülleri çalıştırmadan önce açık onay
+> ister. `brew trust` adımı bu güvenlik onayıdır; formüle özgü bir sorun değildir.
+>
+> *Homebrew requires explicit consent before running formulae from third-party
+> taps. `brew trust` is that consent step, not a problem with this formula.*
+
+**Windows — winget**
 
 ```powershell
 winget install NETMETRIK.Hiztesti
 ```
 
-**Doğrudan indirme / Direct install** (Linux · macOS · FreeBSD)
+**Linux · FreeBSD — doğrudan indirme / direct download**
 
 ```bash
-curl -fsSL https://hiztesti.com/cli.sh | sh
+curl -fsSL https://github.com/netmetrik/hiztesti-cli/releases/latest/download/hiztesti-linux-x86_64.tgz | tar xz
+sudo install -m 755 hiztesti /usr/local/bin/
 ```
 
-Ya da [Releases](https://github.com/netmetrik/hiztesti-cli/releases) sayfasından
-kendi platformunuzun arşivini indirin. Her sürümde `SHA256SUMS.hiztesti` vardır.
+Mimariniz farklıysa `linux-aarch64` / `freebsd-x86_64` arşivini kullanın.
+Her sürümde `SHA256SUMS.hiztesti` vardır; indirmeyi doğrulamak için:
+
+```bash
+curl -fsSLO https://github.com/netmetrik/hiztesti-cli/releases/latest/download/SHA256SUMS.hiztesti
+sha256sum -c SHA256SUMS.hiztesti --ignore-missing
+```
+
+> **apt/yum deposu henüz yok.** Doğrudan indirme paket yöneticisine kayıt
+> bırakmaz: güncelleme ve kaldırma elle yapılır. Depo talebi gelirse eklenecek.
+>
+> *No apt/yum repository yet — a direct download leaves no package-manager
+> record, so upgrades and removal are manual.*
 
 ---
 
