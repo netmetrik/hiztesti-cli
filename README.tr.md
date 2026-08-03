@@ -147,11 +147,19 @@ yereli > İngilizce.
 
 - Test bitince sonucunuz paylaşılabilir bir sayfaya kaydedilir ve size bağlantı
   verilir. İstemiyorsanız `--no-share` ile çalıştırın — sonuç makinenizde kalır.
-- Komut satırı ölçümleri tüketici istatistiklerine, sağlayıcı raporlarına ve
-  yayımlanan veri kümelerine **dahil edilmez**.
-- CLI konum bilgisi göndermez.
-- IP adresiniz sonuç kaydında **saklanmaz**; yalnız operatör adı, ASN ve ülke
-  gibi kimlik belirtmeyen türevleri tutulur.
+- Komut satırı ölçümleri, web testleriyle aynı şekilde sağlayıcı ve altyapı
+  raporlarımıza **katılır**. Yayımlanan açık veri kümeleri her durumda kimliği
+  belirtmeyecek biçimde toplulaştırılır.
+- CLI cihazınızın konum iznini kullanmaz; konumunuz yalnızca IP adresinizden
+  **şehir ve bölge düzeyinde** tahmin edilir. Hassas konum (koordinat) hiçbir
+  şekilde alınmaz.
+- IP adresiniz, web testlerinde olduğu gibi, güvenlik ve hizmet kalitesi
+  amacıyla erişimi kısıtlı sistemlerimizde test kaydıyla birlikte **saklanır**.
+  Paylaşım sayfanızda ve açık veri kümelerinde yer almaz; iş ortağı
+  raporlarında yalnızca kısaltılmış hâliyle (örneğin `95.6.X.X`) görünür.
+- Uygulama sürümü, işletim sisteminiz, arayüz diliniz ve ölçümü elle mi yoksa
+  zamanlanmış bir görevle mi başlattığınız kaydedilir.
+- Ayrıntı: [Gizlilik Politikası](https://hiztesti.com/privacy)
 
 ---
 
