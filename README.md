@@ -148,11 +148,19 @@ Monitoring systems tell "no network" apart from "server is slow" with these code
 
 - When a test finishes the result is saved to a shareable page and you get a
   link. Run with `--no-share` to opt out — the result then stays on your machine.
-- Command-line measurements are **excluded** from consumer statistics, ISP
-  reports and published datasets.
-- The CLI sends no location data.
-- Your IP address is **not stored** with the result; only non-identifying
-  derivatives such as ISP name, ASN and country are kept.
+- Command-line measurements **feed** our ISP and infrastructure reports, exactly
+  like web tests. Published open datasets are always aggregated so that they do
+  not identify anyone.
+- The CLI never uses your device's location permission; your location is
+  estimated from your IP address at **city and region level** only. Precise
+  coordinates are never collected.
+- As with our web tests, your IP address **is stored** with the test record on
+  access-restricted systems for security and service quality. It never appears
+  on your result page or in open datasets, and partner reports show it only in
+  shortened form (for example `95.6.X.X`).
+- We also record the app version, your operating system, your interface
+  language, and whether the test was started by hand or by a scheduled job.
+- Details: [Privacy Policy](https://hiztesti.com/en/privacy)
 
 ---
 
