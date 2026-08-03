@@ -1,137 +1,165 @@
 # HIZTESTI CLI
 
-Komut satırından internet hız ve kalite ölçümü — tarayıcı gerekmez.
-*Internet speed and quality measurement from the command line — no browser needed.*
+Internet speed and quality measurement from the command line. No browser needed;
+runs on servers, in cron and in monitoring systems.
 
-[hiztesti.com](https://hiztesti.com) · bir [NETMETRİK](https://netmetrik.com) ürünü
+🇹🇷 Türkçe: [README.tr.md](README.tr.md)
+
+[Product page](https://hiztesti.com/apps/cli) · [hiztesti.com](https://hiztesti.com) · a [NETMETRİK](https://netmetrik.com) product
 
 ---
 
-## Kurulum / Installation
+## Install
 
 **macOS · Linux — Homebrew**
 
 ```bash
 brew tap netmetrik/hiztesti
-brew trust netmetrik/hiztesti     # üçüncü taraf tap onayı / third-party tap consent
+brew update
 brew install hiztesti
 ```
 
-> Homebrew, resmî olmayan tap'lerdeki formülleri çalıştırmadan önce açık onay
-> ister. `brew trust` adımı bu güvenlik onayıdır; formüle özgü bir sorun değildir.
->
-> *Homebrew requires explicit consent before running formulae from third-party
-> taps. `brew trust` is that consent step, not a problem with this formula.*
+Homebrew keeps you on the latest version; updates arrive through `brew upgrade`.
 
-**Windows — winget**
+**Ubuntu · Debian — apt repository**
 
-```powershell
-winget install NETMETRIK.Hiztesti
+```bash
+sudo apt-get install -y curl gpg
+curl -fsSL https://packages.buildkite.com/netmetrik/hiztesti-deb/gpgkey \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/netmetrik_hiztesti-archive-keyring.gpg
+echo "deb [signed-by=/etc/apt/keyrings/netmetrik_hiztesti-archive-keyring.gpg] https://packages.buildkite.com/netmetrik/hiztesti-deb/any/ any main" \
+  | sudo tee /etc/apt/sources.list.d/hiztesti.list
+sudo apt-get update && sudo apt-get install -y hiztesti
 ```
 
-**Linux · FreeBSD — doğrudan indirme / direct download**
+**Fedora · CentOS · RHEL — yum/dnf repository**
+
+```bash
+sudo tee /etc/yum.repos.d/hiztesti.repo >/dev/null <<'EOF'
+[hiztesti]
+name=HIZTESTI CLI
+baseurl=https://packages.buildkite.com/netmetrik/hiztesti-rpm/rpm_any/rpm_any/$basearch
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://packages.buildkite.com/netmetrik/hiztesti-rpm/gpgkey
+priority=1
+EOF
+sudo dnf install -y hiztesti
+```
+
+Both repositories are public; packages are signed and your package manager
+verifies the signature on every update.
+
+**Windows**
+
+```powershell
+Invoke-WebRequest https://github.com/netmetrik/hiztesti-cli/releases/latest/download/hiztesti-windows-x86_64.zip -OutFile hiztesti.zip
+Expand-Archive hiztesti.zip -DestinationPath "$env:LOCALAPPDATA\Programs\hiztesti"
+& "$env:LOCALAPPDATA\Programs\hiztesti\hiztesti.exe"
+```
+
+A winget package is going through review; once published, `winget install`
+will be available too.
+
+**Direct download — Linux · macOS · FreeBSD**
 
 ```bash
 curl -fsSL https://github.com/netmetrik/hiztesti-cli/releases/latest/download/hiztesti-linux-x86_64.tgz | tar xz
 sudo install -m 755 hiztesti /usr/local/bin/
 ```
 
-Mimariniz farklıysa `linux-aarch64` / `freebsd-x86_64` arşivini kullanın.
-Her sürümde `SHA256SUMS.hiztesti` vardır; indirmeyi doğrulamak için:
+Pick the archive matching your platform: `linux-x86_64`, `linux-aarch64`,
+`darwin-arm64`, `darwin-x86_64`, `freebsd-x86_64`, `windows-x86_64`.
+Every release ships `SHA256SUMS.hiztesti`; to verify a download:
 
 ```bash
 curl -fsSLO https://github.com/netmetrik/hiztesti-cli/releases/latest/download/SHA256SUMS.hiztesti
 sha256sum -c SHA256SUMS.hiztesti --ignore-missing
 ```
 
-> **apt/yum deposu henüz yok.** Doğrudan indirme paket yöneticisine kayıt
-> bırakmaz: güncelleme ve kaldırma elle yapılır. Depo talebi gelirse eklenecek.
->
-> *No apt/yum repository yet — a direct download leaves no package-manager
-> record, so upgrades and removal are manual.*
+---
+
+## Usage
+
+```bash
+hiztesti                      # measure and display
+hiztesti -L                   # server list (id · city · country · capacity)
+hiztesti -s 2                 # measure against a specific server by id
+hiztesti --simple             # latency, download and upload only
+hiztesti -f json | jq         # machine-readable output
+hiztesti --no-share           # do not submit the result, no link
+hiztesti --help               # all options
+```
+
+**On servers / with monitoring systems**
+
+```bash
+# node_exporter textfile collector (from cron)
+hiztesti -f prometheus > /var/lib/node_exporter/hiztesti.prom
+
+# continuous mode — every 15 minutes, one JSON record per line
+hiztesti --interval 900 -f jsonl >> /var/log/hiztesti.jsonl
+```
+
+Each phase ends early once the measurement settles — this is the default and
+cuts data usage substantially for an agent that runs on a schedule, while the
+reported figure deviates by less than 0.2%. Use `--full-duration` when you
+need fixed-length phases.
+
+**Language:** the interface is available in English and Turkish. Order:
+`--lang tr|en` > system locale > English.
 
 ---
 
-## Kullanım / Usage
-
-```bash
-hiztesti                      # ölç ve göster
-hiztesti -L                   # sunucuları listele
-hiztesti -f json | jq         # makine-okunur çıktı
-hiztesti --share              # sonucu paylaş, bağlantı al
-hiztesti --help               # tüm seçenekler
-```
-
-**Sunucuda / On servers**
-
-```bash
-# node_exporter textfile collector
-hiztesti --stable-stop -f prometheus > /var/lib/node_exporter/hiztesti.prom
-
-# sürekli kip — 15 dakikada bir, satır başına bir JSON
-hiztesti --stable-stop --interval 900 -f jsonl >> /var/log/hiztesti.jsonl
-```
-
-`--stable-stop` ölçüm oturunca fazı erken bitirir: veri kullanımı **%71 azalır**,
-raporlanan hız %0,2'den az sapar. Düzenli koşan bir ajan için pratikte zorunlu.
-
-*`--stable-stop` ends a phase once the measurement settles: **71% less data**,
-under 0.2% deviation in the reported figure.*
-
----
-
-## Ne ölçer / What it measures
+## What it measures
 
 | | |
 |---|---|
-| İndirme / Upload · Yükleme / Download | Mbps |
-| Gecikme / Latency · Jitter | ms |
-| **Yük altındaki gecikme** / Loaded latency | ms — indirme ve yükleme ayrı |
-| **Bufferbloat** | ms — yük altında gecikmenin şişmesi |
-| **RPM** | RFC 9097 yanıt verebilirlik / responsiveness |
+| Download · Upload | Mbps |
+| Latency · Jitter | ms |
+| **Loaded latency** | ms — measured separately under download and upload |
+| **Bufferbloat** | ms — how much latency swells under load |
+| **RPM** | RFC 9097 responsiveness: round trips per minute under load |
 
-Ölçüm metodolojisi açık ve akademik olarak yayımlandı:
+The measurement methodology is open and published academically:
 **[NQF whitepaper](https://hiztesti.com/methodology)** · DOI 10.5281/zenodo.20774011
 
 ---
 
-## Çıkış kodları / Exit codes
+## Exit codes
 
-| Kod | Anlam / Meaning |
+| Code | Meaning |
 |---|---|
-| `0` | Başarılı / Success |
-| `2` | Kullanım hatası / Usage error |
-| `3` | Ağa ulaşılamadı / Network unreachable |
-| `4` | İndirme ölçülemedi / Download failed |
-| `5` | Yükleme ölçülemedi / Upload failed |
-| `6` | Zaman aşımı / Timeout |
-| `130` | İptal / Interrupted |
+| `0` | Success |
+| `1` | General error |
+| `2` | Usage error |
+| `3` | Network unreachable |
+| `4` | Download failed |
+| `5` | Upload failed |
+| `6` | Timeout |
+| `130` | Interrupted |
 
-İzleme sistemleri "ağ yok" ile "sunucu yavaş"ı bu kodlarla ayırt eder.
-
----
-
-## Gizlilik / Privacy
-
-- Ölçüm sonucu **varsayılan olarak gönderilmez**. `--share` verilmedikçe sonuç
-  kendi makinenizde kalır.
-- `--share` ile gönderilen sonuçlar paylaşılabilir bir sayfa alır; **tüketici
-  istatistiklerine, İSS raporlarına ve yayınlanan veri kümelerine dahil edilmez.**
-- CLI konum bilgisi göndermez.
-
-*Results are **not** submitted by default. With `--share`, a result gets a
-shareable page but is **excluded** from consumer statistics, ISP reports and
-published datasets. The CLI sends no location data.*
+Monitoring systems tell "no network" apart from "server is slow" with these codes.
 
 ---
 
-## Destek / Support
+## Privacy
 
-Hata bildirimi ve öneriler için [Issues](https://github.com/netmetrik/hiztesti-cli/issues).
-Ticari kullanım ve kurumsal ölçüm için: info@netmetrik.com
+- When a test finishes the result is saved to a shareable page and you get a
+  link. Run with `--no-share` to opt out — the result then stays on your machine.
+- Command-line measurements are **excluded** from consumer statistics, ISP
+  reports and published datasets.
+- The CLI sends no location data.
+- Your IP address is **not stored** with the result; only non-identifying
+  derivatives such as ISP name, ASN and country are kept.
 
-Bu depo **sürüm dağıtımı ve destek** içindir; ölçüm motorunun kaynak kodu
-yayımlanmamaktadır.
+---
 
-*This repository hosts **releases and support**; the measurement engine's source
-is not published.*
+## Support
+
+Bug reports and suggestions: [Issues](https://github.com/netmetrik/hiztesti-cli/issues).
+Commercial use and enterprise measurement: info@netmetrik.com
+
+This repository hosts **releases and support**; the measurement engine's
+source is not published.
